@@ -15,7 +15,8 @@ function openHomepageSection(route){
 }
 
 async function initApp(){
-  const startFromSample=location.search&&!location.hash&&new URLSearchParams(location.search).get('start')==='guided';
+  const legacyGuidedLink=!location.hash&&new URLSearchParams(location.search).get('start')==='guided';
+  const startFromPublicLink=location.hash==='#start-guided'||legacyGuidedLink;
   await Promise.all([renderScreen(),loadSpreads()]);
   // Stars
   const s=document.getElementById('stars');
@@ -89,8 +90,8 @@ async function initApp(){
     button.disabled=false;
     button.removeAttribute('data-app-startup');
   });
-  if(startFromSample){
-    if(location.protocol!=='file:'){
+  if(startFromPublicLink){
+    if(legacyGuidedLink&&location.protocol!=='file:'){
       const url=new URL(location.href);
       url.searchParams.delete('start');
       history.replaceState(null,'',url);

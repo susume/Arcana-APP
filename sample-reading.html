@@ -44,7 +44,7 @@
   <header class="sample-header">
     <div class="sample-header-inner">
       <a class="atlas-brand" href="./" aria-label="Arcana Guide home"><span class="atlas-wordmark" aria-hidden="true"><i class="atlas-sigil"></i>Arcana<em>Guide</em></span></a>
-      <a class="btn sample-home" href="index.html#reading-examples">Back to homepage</a>
+      <a id="sample-home" class="btn sample-home" href="./#reading-examples">Back to homepage</a>
     </div>
   </header>
 
@@ -68,7 +68,7 @@
         <p class="sample-note">Fictional reading. Your daily free reading stays available.</p>
         <div class="sample-actions sample-reading-actions">
           <a class="btn btn-primary" href="#keepsake">View printable keepsake</a>
-          <a class="btn" href="index.html?start=guided">Start my own reading</a>
+          <a id="sample-start-guided" class="btn" href="./#start-guided">Start my own reading</a>
         </div>
       </div>
       <figure class="sample-diagram" aria-labelledby="spread-layout" aria-describedby="spread-layout-note">
@@ -188,6 +188,10 @@
     </nav>
   </footer>
   <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('sample-home').href = 'index.html#reading-examples';
+      document.getElementById('sample-start-guided').href = 'index.html#start-guided';
+    }
     const printSample = document.getElementById('sample-print');
     printSample.hidden = false;
     printSample.addEventListener('click', () => {

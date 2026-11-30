@@ -42,13 +42,15 @@ for (const file of files) {
   for (const match of visibleHtml.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const url = new URL(match[1], expectedUrl);
     if (url.origin !== origin) continue;
+    assert.notEqual(url.pathname, '/index.html', file + ' must link to the canonical homepage path');
     const target = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
     await access(path.join(root, target));
     if (url.hash && target.endsWith('.html')) {
       const fragment = decodeURIComponent(url.hash.slice(1));
       const targetHtml = await read(target);
       const journalRoute = target === 'index.html' && fragment === 'history' && targetHtml.includes('id="screen-history"');
-      assert.ok(journalRoute || targetHtml.includes('id="' + fragment + '"'), file + ' has a missing anchor: ' + match[1]);
+      const guidedRoute = target === 'index.html' && fragment === 'start-guided';
+      assert.ok(journalRoute || guidedRoute || targetHtml.includes('id="' + fragment + '"'), file + ' has a missing anchor: ' + match[1]);
     }
   }
   for (const page of infoPages) {
@@ -117,28 +119,43 @@ const homepageButtons = [...main.matchAll(/<button\b[^>]*>/g)];
 assert.match(main, /<a href="#history">Journal<\/a>/, 'The homepage Journal link must open saved readings.');
 assert.ok(homepageButtons.length);
 for (const [tag] of homepageButtons) assert.match(tag, /disabled data-app-startup/);
-const buttons = homepageButtons.map(() => ({ disabled: true, removeAttribute() {} }));
-let finishSpreads;
-let markSpreadsStarted;
-const spreadsStarted = new Promise(resolve => { markSpreadsStarted = resolve; });
-const startup = {
-  console, Math, requestAnimationFrame: callback => callback(),
-  window: { addEventListener() {} }, location: { hash: '#welcome' },
-  renderScreen: async () => {},
-  loadSpreads: () => new Promise(resolve => { finishSpreads = resolve; markSpreadsStarted(); }),
-  getCards: () => [], restoreState: () => null,
-  screenForRoute: route => route, goScreen() {}, renderEntitlementsUI() {},
-  document: {
-    getElementById: () => ({ appendChild() {} }),
-    createElement: () => ({ style: {} }),
-    querySelectorAll: selector => selector.includes('data-app-startup') ? buttons : []
-  }
-};
-runInNewContext((await read('js/app.js')).replace(/initApp\(\);\s*$/, 'startupPromise=initApp();'), startup);
-await spreadsStarted;
-assert.ok(buttons.every(button => button.disabled), 'Actions must wait while spreads load');
-finishSpreads();
-await startup.startupPromise;
-assert.ok(buttons.every(button => !button.disabled), 'Actions must become usable after startup');
+for (const file of ['pricing.html', 'sample-reading.html']) {
+  assert.match(await read(file), /href="\.\/#start-guided"/, file + ' must start guided readings from the canonical homepage');
+}
+const app = (await read('js/app.js')).replace(/initApp\(\);\s*$/, 'startupPromise=initApp();');
+for (const [href, expectedStarts, expectedReplacements] of [
+  [origin + '/#welcome', 0, []],
+  [origin + '/#start-guided', 1, []],
+  [origin + '/index.html?start=guided&utm_source=example', 1, [origin + '/index.html?utm_source=example']],
+  ['file:///arcana/index.html#start-guided', 1, []]
+]) {
+  const buttons = homepageButtons.map(() => ({ disabled: true, removeAttribute() {} }));
+  const replacements = [];
+  let starts = 0;
+  let finishSpreads;
+  const startup = {
+    console, Math, URL, URLSearchParams, requestAnimationFrame: callback => callback(),
+    window: { addEventListener() {} }, location: new URL(href),
+    history: { replaceState(_state, _title, url) { replacements.push(String(url)); } },
+    renderScreen: async () => {},
+    loadSpreads: () => new Promise(resolve => { finishSpreads = resolve; }),
+    getCards: () => [], restoreState: () => null,
+    screenForRoute: route => route, goScreen() {}, renderEntitlementsUI() {},
+    startGuided() { starts += 1; },
+    document: {
+      getElementById: () => ({ appendChild() {} }),
+      createElement: () => ({ style: {} }),
+      querySelectorAll: selector => selector.includes('data-app-startup') ? buttons : []
+    }
+  };
+  runInNewContext(app, startup);
+  assert.ok(buttons.every(button => button.disabled), 'Actions must wait while spreads load');
+  assert.equal(starts, 0, 'Guided entry must wait while spreads load');
+  finishSpreads();
+  await startup.startupPromise;
+  assert.ok(buttons.every(button => !button.disabled), 'Actions must become usable after startup');
+  assert.equal(starts, expectedStarts, href);
+  assert.deepEqual(replacements, expectedReplacements, href);
+}
 
 console.log('search discovery and static startup regressions passed');

@@ -69,7 +69,7 @@
           <li>Save up to 3 readings in this browser, with backup and restore.</li>
         </ul>
         <p>The daily Classic allowance is stored on this device.</p>
-        <a class="btn public-cta" href="index.html?start=guided">Start a free reading</a>
+        <a id="pricing-start-guided" class="btn public-cta" href="./#start-guided">Start a free reading</a>
       </section>
       <section aria-labelledby="premium-plan">
         <!-- play:pricing-offer -->
@@ -119,5 +119,10 @@
       <a href="privacy.html">Privacy</a>
     </nav>
   </footer>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('pricing-start-guided').href = 'index.html#start-guided';
+    }
+  </script>
 </body>
 </html>

@@ -219,6 +219,17 @@ function playReadingCue(cue){
   }
 }
 
+function previewArcanaCard(card){
+  const plate=card.closest('.atlas-plate');
+  plate.querySelectorAll('button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button===card));
+  });
+  const caption=plate.parentElement.querySelector('figcaption');
+  const title=document.createElement('strong');
+  title.textContent=card.getAttribute('aria-label');
+  caption.replaceChildren(title,card.dataset.prompt);
+}
+
 function startGuided(){
   readingRequestVersion++;
   state.readingInProgress=false;
@@ -231,7 +242,7 @@ function startGuided(){
   state.droppedCard=null;
   state.hasDroppedCard=false;
   resetPhotoWorkflow();
-  state.spreadId=null;
+  state.spreadId='one-card';
   state.quickSpreadId=null;
   state.readerLifeStage='';
   state.guidedStep=0;

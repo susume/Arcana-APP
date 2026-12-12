@@ -1,6 +1,7 @@
 <div class="screen active landing-screen ritual-home" id="screen-welcome">
   <div class="ritual-ambient" aria-hidden="true"></div>
 
+  <div class="night-sky">
   <header class="atlas-masthead" aria-label="Arcana homepage">
     <div class="atlas-brand">
       <h1 class="sr-only">Arcana Guide</h1>
@@ -21,37 +22,39 @@
 
   <section class="atlas-opening" aria-labelledby="ritual-hero-title">
     <div class="atlas-opening-copy">
-      <span class="atelier-eyebrow">REFLECTIVE READINGS FOR YOUR REAL CARDS</span>
+      <span class="atelier-eyebrow">TAROT &amp; PLAYING CARDS</span>
       <span class="plan-kicker" id="subscription-status">1 free reading left today</span>
-      <h2 id="ritual-hero-title">Read your cards<br><em>with clarity.</em></h2>
-      <p>Draw your own tarot or playing cards. Arcana helps you read the spread, reflect on what it brings up, and keep the insight.</p>
+      <h2 id="ritual-hero-title">Your cards.<br><em>Your story.</em></h2>
+      <p>Draw from your own deck. Arcana walks you through each card and helps you see how they fit together.</p>
       <div class="atlas-opening-actions">
         <button class="btn btn-primary ritual-primary-cta" disabled data-app-startup onclick="startGuided()">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.6c.8 6 4.4 9.6 10.4 10.4-6 .8-9.6 4.4-10.4 10.4-.8-6-4.4-9.6-10.4-10.4 6-.8 9.6-4.4 10.4-10.4Z"></path></svg>
-          Guide me through a spread
+          Start a reading
         </button>
         <a class="sample-text-link" href="sample-reading.html">See a sample reading <span aria-hidden="true">&#8599;</span></a>
       </div>
       <button class="btn ritual-secondary-cta" disabled data-app-startup data-premium-feature="photo-ai" onclick="startQuick()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.6" width="18" height="13" rx="2.6"></rect><circle cx="12" cy="13.1" r="3.4"></circle><path d="M8.4 6.6 9.6 4.4h4.8L15.6 6.6"></path></svg>
-          My cards are already laid out
+          Read a photo of my spread
         </button>
-      <p class="ritual-trust-note">One free Classic reading per day with one or three cards. No account needed.</p>
+      <p class="ritual-trust-note">One free Classic reading a day. No account needed.</p>
     </div>
     <figure class="atlas-frontispiece" aria-label="The High Priestess between The Hermit and Temperance from the Rider–Waite–Smith tarot">
-      <div class="atlas-plate" aria-hidden="true">
-        <div class="atlas-dial"><i></i></div>
-        <img class="plate-hermit" src="assets/atlas/hermit.webp" srcset="assets/samples/celtic-cross/cards/Her.webp 149w, assets/atlas/hermit.webp 421w" sizes="(max-width: 650px) 24vw, (max-width: 1100px) 15vw, 195px" alt="" width="421" height="720">
-        <img class="plate-temperance" src="assets/atlas/temperance.webp" srcset="assets/samples/celtic-cross/cards/Tem.webp 147w, assets/atlas/temperance.webp 415w" sizes="(max-width: 650px) 24vw, (max-width: 1100px) 15vw, 195px" alt="" width="415" height="720">
-        <img class="plate-center" src="assets/atlas/high-priestess.webp" srcset="assets/atlas/cards/RWS_Tarot_02_High_Priestess.webp 142w, assets/atlas/high-priestess.webp 419w" sizes="(max-width: 650px) 24vw, (max-width: 1100px) 15vw, 195px" alt="" width="419" height="720" fetchpriority="high">
+      <div class="atlas-plate">
+        <div class="atlas-dial" aria-hidden="true"><i></i></div>
+        <button type="button" class="plate-hermit" aria-label="The Hermit" aria-pressed="false" disabled data-app-startup data-prompt="What could you hear if you stepped away from the noise?" onclick="previewArcanaCard(this)"><img src="assets/atlas/hermit.webp" srcset="assets/samples/celtic-cross/cards/Her.webp 149w, assets/atlas/hermit.webp 421w" sizes="(max-width: 650px) 24vw, (max-width: 1100px) 15vw, 195px" alt="" width="421" height="720"></button>
+        <button type="button" class="plate-temperance" aria-label="Temperance" aria-pressed="false" disabled data-app-startup data-prompt="Where could you find a middle ground?" onclick="previewArcanaCard(this)"><img src="assets/atlas/temperance.webp" srcset="assets/samples/celtic-cross/cards/Tem.webp 147w, assets/atlas/temperance.webp 415w" sizes="(max-width: 650px) 24vw, (max-width: 1100px) 15vw, 195px" alt="" width="415" height="720"></button>
+        <button type="button" class="plate-center" aria-label="The High Priestess" aria-pressed="false" disabled data-app-startup data-prompt="What do you sense but have yet to put into words?" onclick="previewArcanaCard(this)"><img src="assets/atlas/high-priestess.webp" srcset="assets/atlas/cards/RWS_Tarot_02_High_Priestess.webp 142w, assets/atlas/high-priestess.webp 419w" sizes="(max-width: 650px) 24vw, (max-width: 1100px) 15vw, 195px" alt="" width="419" height="720" fetchpriority="high"></button>
       </div>
-      <figcaption>Major Arcana <span aria-hidden="true">/</span> Rider–Waite–Smith</figcaption>
+      <figcaption aria-live="polite">Explore a card for a reflection prompt</figcaption>
     </figure>
   </section>
 
+  </div>
+
   <section class="atlas-process" id="how-it-works" aria-labelledby="journey-title">
     <div class="ritual-section-heading">
-      <h3 id="journey-title">From your cards to clarity.</h3>
+      <h3 id="journey-title">How it works</h3>
       <p>Four simple steps. Your own cards, every time.</p>
     </div>
     <div class="journey-steps">
@@ -70,8 +73,8 @@
       <div class="journey-step">
         <span class="journey-number">3</span>
         <div class="journey-visual" aria-hidden="true"><img src="assets/homepage/atelier/journey-upload-photo.webp" alt="" loading="lazy" width="840" height="560"></div>
-        <h4>Upload a Photo</h4>
-        <p>Upload your spread, or enter your cards by hand.</p>
+        <h4>Add Your Cards</h4>
+        <p>Enter cards by hand or upload a photo with Premium.</p>
       </div>
       <div class="journey-step">
         <span class="journey-number">4</span>
